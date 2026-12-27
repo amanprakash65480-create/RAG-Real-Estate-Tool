@@ -1,13 +1,12 @@
 # Real Estate Research Tool
 
-A Streamlit application for loading news articles, creating searchable embeddings, and answering questions with Groq. Users can input article URLs and ask questions to receive relevant insights from the real-estate domain. (But it's features can be extended to any domain.)
-![product screenshot](resources/image.png)
+A Streamlit application for loading news articles, creating searchable embeddings, and answering questions with Groq. Users can input article URLs and ask questions to receive relevant real-estate insights.
 ### Features
 
-- Load URLs to fetch article content.
-- Process article content through LangChain's UnstructuredURL Loader
-- Construct an embedding vector using HuggingFace embeddings and leverage ChromaDB as the vectorstore, to enable swift and effective retrieval of relevant information.
-- Interact with the LLM's (Llama3 via Groq) by inputting queries and receiving answers along with source URLs.
+- Load article content with LangChain's `WebBaseLoader`.
+- Split and embed article text with Hugging Face sentence transformers.
+- Retrieve relevant passages through a FAISS vector store.
+- Generate answers with a Groq chat model and list source URLs.
 
 
 ## Setup
@@ -47,7 +46,7 @@ The web app will open in your browser after the set-up is complete.
 
 - Observe the system as it performs text splitting, generates embedding vectors using HuggingFace's Embedding Model.
 
-- The embeddings will be stored in ChromaDB.
+- The embeddings are stored in a FAISS vector store for the current session.
 
 - One can now ask a question and get the answer based on those news articles
 

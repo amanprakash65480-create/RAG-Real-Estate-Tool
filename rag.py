@@ -29,7 +29,7 @@ def initialize_components():
         model = os.getenv("GROQ_MODEL", "").strip()
         if not model or model == "MODEL_NAME_HERE":
             model = "qwen/qwen3.8-27b"
-        llm = ChatGroq(model=model, temperature=0.7, max_tokens=300)
+        llm = ChatGroq(model=model, temperature=0.2, max_tokens=600)
 
     # if vector_store is None:
     #     ef = HuggingFaceEmbeddings(
@@ -97,9 +97,8 @@ def generate_answer(query):
 
     retriever = vector_store.as_retriever(search_kwargs={"k": 4})
     docs = retriever.invoke(query)
-    print("\n--- Retrieved Documents ---")
-    for i, doc in enumerate(docs, 1):
-        print(f"\nDoc {i}:\n{doc.page_content[:1000]}")  # truncate for readability
+    if not docs:
+        return "No relevant article passages were found for this question.", ""
 
     context = "\n\n".join(doc.page_content for doc in docs)
     prompt = (
