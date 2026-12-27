@@ -1,6 +1,6 @@
-# 🏙️ **RealEstate Research Tool**
+# Real Estate Research Tool
 
-We are going to build a user-friendly news research tool designed for effortless information retrieval. Users can input article URLs and ask questions to receive relevant insights from the real-estate domain. (But it's features can be extended to any domain.)
+A Streamlit application for loading news articles, creating searchable embeddings, and answering questions with Groq. Users can input article URLs and ask questions to receive relevant insights from the real-estate domain. (But it's features can be extended to any domain.)
 ![product screenshot](resources/image.png)
 ### Features
 
@@ -10,19 +10,25 @@ We are going to build a user-friendly news research tool designed for effortless
 - Interact with the LLM's (Llama3 via Groq) by inputting queries and receiving answers along with source URLs.
 
 
-### Set-up
+## Setup
 
 1. Run the following command to install all dependencies. 
 
     ```bash
-    pip install -r requirements.txt
+    python3 -m venv .venv
+    source .venv/bin/activate
+    python -m pip install -r requirements.txt
+    cp .env.example .env
     ```
 
-2. Create a .env file with your GROQ credentials as follows:
+2. Copy `.env.example` to `.env` and add your Groq credentials:
+
     ```text
-    GROQ_MODEL=MODEL_NAME_HERE
-    GROQ_API_KEY=GROQ_API_KEY_HERE
+    GROQ_MODEL=qwen/qwen3.8-27b
+    GROQ_API_KEY=your_new_groq_api_key
     ```
+
+   Keep `.env` private and never commit API keys.
 
 3. Run the streamlit app by running the following command.
 
@@ -31,7 +37,7 @@ We are going to build a user-friendly news research tool designed for effortless
     ```
 
 
-### Usage/Examples
+## Usage and Examples
 
 The web app will open in your browser after the set-up is complete.
 

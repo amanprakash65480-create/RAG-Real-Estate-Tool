@@ -1,10 +1,14 @@
 python-dotenv
 streamlit
-unstructured
+beautifulsoup4
 tiktoken
+langchain
+langchain-classic
+langchain-text-splitters
 langchain-chroma
 langchain-groq
 langchain-community
 protobuf
 langchain-huggingface
+sentence-transformers
 faiss-cpu

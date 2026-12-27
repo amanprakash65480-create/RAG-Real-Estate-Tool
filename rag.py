@@ -1,16 +1,16 @@
 # @Author: Dhaval Patel Copyrights Codebasics Inc. and LearnerX Pvt Ltd.
 
 from uuid import uuid4
+import os
 from dotenv import load_dotenv
 from pathlib import Path
-from langchain.chains import RetrievalQAWithSourcesChain
-from langchain_community.document_loaders import UnstructuredURLLoader
-from langchain.text_splitter import RecursiveCharacterTextSplitter
+from langchain_community.document_loaders import WebBaseLoader
+from langchain_text_splitters import RecursiveCharacterTextSplitter
 from langchain_community.vectorstores import FAISS
 from langchain_groq import ChatGroq
 from langchain_huggingface.embeddings import HuggingFaceEmbeddings
 
-load_dotenv()
+load_dotenv(dotenv_path=Path(__file__).parent / ".env", override=True)
 
 # Constants
 CHUNK_SIZE = 300  # or even 300
@@ -26,7 +26,10 @@ def initialize_components():
     global llm, vector_store
 
     if llm is None:
-        llm = ChatGroq(model="llama-3.3-70b-versatile", temperature=0.7, max_tokens=300, top_p=0.9)
+        model = os.getenv("GROQ_MODEL", "").strip()
+        if not model or model == "MODEL_NAME_HERE":
+            model = "qwen/qwen3.8-27b"
+        llm = ChatGroq(model=model, temperature=0.7, max_tokens=300)
 
     # if vector_store is None:
     #     ef = HuggingFaceEmbeddings(
@@ -54,8 +57,12 @@ def process_urls(urls):
     initialize_components()
 
     yield "Loading data...✅"
-    loader = UnstructuredURLLoader(urls=urls)
+    loader = WebBaseLoader(urls)
     data = loader.load()
+
+    data = [doc for doc in data if doc.page_content and doc.page_content.strip()]
+    if not data:
+        raise RuntimeError("No readable text could be loaded from the provided URLs")
 
     yield "Splitting text into chunks...✅"
     text_splitter = RecursiveCharacterTextSplitter(
@@ -65,6 +72,9 @@ def process_urls(urls):
     )
 
     docs = text_splitter.split_documents(data)
+    docs = [doc for doc in docs if doc.page_content and doc.page_content.strip()]
+    if not docs:
+        raise RuntimeError("No text chunks could be created from the provided URLs")
 
     yield "Creating vector store from documents...✅"
     global vector_store
@@ -86,20 +96,27 @@ def generate_answer(query):
         raise RuntimeError("Vector database is not initialized ")
 
     retriever = vector_store.as_retriever(search_kwargs={"k": 4})
-    docs = retriever.get_relevant_documents(query)
+    docs = retriever.invoke(query)
     print("\n--- Retrieved Documents ---")
     for i, doc in enumerate(docs, 1):
         print(f"\nDoc {i}:\n{doc.page_content[:1000]}")  # truncate for readability
 
-    chain = RetrievalQAWithSourcesChain.from_chain_type(
-    llm=llm,
-    retriever=retriever,
-    chain_type="stuff"  # You can later test "map_reduce" or "refine" too
+    context = "\n\n".join(doc.page_content for doc in docs)
+    prompt = (
+        "Answer the question using only the provided article context. "
+        "If the context does not contain the answer, say so.\n\n"
+        f"Context:\n{context}\n\nQuestion: {query}"
     )
-    result = chain.invoke({"question": query}, return_only_outputs=True)
-    sources = result.get("sources", "")
+    response = llm.invoke(prompt)
+    answer = response.content if hasattr(response, "content") else str(response)
 
-    return result['answer'], sources
+    sources = []
+    for doc in docs:
+        source = doc.metadata.get("source")
+        if source and source not in sources:
+            sources.append(source)
+
+    return str(answer).strip(), "\n".join(sources)
 
 
 if __name__ == "__main__":
