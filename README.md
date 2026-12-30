@@ -1,6 +1,6 @@
 # Real Estate Research Tool
 
-A Streamlit application for loading news articles, creating searchable embeddings, and answering questions with Groq. Users can input article URLs and ask questions to receive relevant real-estate insights.
+A Streamlit application for loading news articles, creating searchable embeddings, and answering questions with Groq. Users can input article URLs and ask questions to receive relevant real-estate insights.:
 ### Features
 
 - Load article content with LangChain's `WebBaseLoader`.
