@@ -3,7 +3,7 @@
 A Streamlit application for loading news articles, creating searchable embeddings, and answering questions with Groq. Users can input article URLs and ask questions to receive relevant real-estate insights.:
 ### Features
 
-- Load article content with LangChain's `WebBaseLoader`.
+- Load article content with LangChain's `We bBaseLoader`.
 - Split and embed article text with Hugging Face sentence transformers.
 - Retrieve relevant passages through a FAISS vector store.
 - Generate answers with a Groq chat model and list source URLs.
